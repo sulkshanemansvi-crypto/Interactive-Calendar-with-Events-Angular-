@@ -1,0 +1,54 @@
+{
+  "events": [
+    {
+      "id": "1",
+      "title": "Team Standup",
+      "description": "Daily team sync meeting",
+      "date": "2026-05-19",
+      "startTime": "09:00",
+      "endTime": "09:30",
+      "color": "#3f51b5",
+      "allDay": false
+    },
+    {
+      "id": "2",
+      "title": "Project Review",
+      "description": "Monthly project review with stakeholders",
+      "date": "2026-05-20",
+      "startTime": "14:00",
+      "endTime": "15:30",
+      "color": "#e91e63",
+      "allDay": false
+    },
+    {
+      "id": "3",
+      "title": "Birthday Party",
+      "description": "John's birthday celebration",
+      "date": "2026-05-22",
+      "startTime": "18:00",
+      "endTime": "21:00",
+      "color": "#4caf50",
+      "allDay": false
+    },
+    {
+      "id": "4",
+      "title": "Holiday",
+      "description": "Public Holiday",
+      "date": "2026-05-25",
+      "startTime": "",
+      "endTime": "",
+      "color": "#ff9800",
+      "allDay": true
+    },
+    {
+      "id": "5",
+      "title": "Doctor Appointment",
+      "description": "Annual health checkup",
+      "date": "2026-05-28",
+      "startTime": "11:00",
+      "endTime": "12:00",
+      "color": "#9c27b0",
+      "allDay": false
+    }
+  ]
+}

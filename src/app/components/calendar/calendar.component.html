@@ -1,0 +1,115 @@
+<ng-container *ngIf="{ date: currentDate$ | async, view: view$ | async, events: events$ | async, loading: loading$ | async } as vm">
+
+  <!-- Toolbar -->
+  <mat-toolbar color="primary">
+    <mat-icon>event</mat-icon>
+    <span style="margin-left:8px; font-size:20px;">My Calendar</span>
+    <span style="flex:1"></span>
+
+    <!-- View Tabs -->
+    <mat-button-toggle-group [value]="vm.view" style="margin-right:16px">
+      <mat-button-toggle value="month" (click)="setView('month')">Month</mat-button-toggle>
+      <mat-button-toggle value="week" (click)="setView('week')">Week</mat-button-toggle>
+      <mat-button-toggle value="day" (click)="setView('day')">Day</mat-button-toggle>
+    </mat-button-toggle-group>
+  </mat-toolbar>
+
+  <div class="calendar-container">
+
+    <!-- Navigation Row -->
+    <div style="display:flex; align-items:center; margin-bottom:16px; gap:8px">
+      <button mat-icon-button (click)="navigate(-1, vm.view!, vm.date!)">
+        <mat-icon>chevron_left</mat-icon>
+      </button>
+      <button mat-stroked-button (click)="goToday()">Today</button>
+      <button mat-icon-button (click)="navigate(1, vm.view!, vm.date!)">
+        <mat-icon>chevron_right</mat-icon>
+      </button>
+      <span style="font-size:20px; font-weight:500; margin-left:8px">
+        <ng-container [ngSwitch]="vm.view">
+          <ng-container *ngSwitchCase="'month'">{{ getMonthLabel(vm.date!) }}</ng-container>
+          <ng-container *ngSwitchCase="'week'">{{ getWeekLabel(vm.date!) }}</ng-container>
+          <ng-container *ngSwitchCase="'day'">{{ getDayLabel(vm.date!) }}</ng-container>
+        </ng-container>
+      </span>
+      <span style="flex:1"></span>
+      <mat-spinner *ngIf="vm.loading" diameter="24"></mat-spinner>
+    </div>
+
+    <!-- ===== MONTH VIEW ===== -->
+    <ng-container *ngIf="vm.view === 'month'">
+      <div class="month-grid">
+        <div class="day-header" *ngFor="let d of DAYS">{{ d }}</div>
+        <div class="day-cell"
+             *ngFor="let cell of buildMonthGrid(vm.date!, vm.events!); trackBy: trackByDate"
+             [class.today]="cell.isToday"
+             [class.other-month]="!cell.isCurrentMonth"
+             (click)="openCreateDialog(cell.dateStr)">
+          <div class="day-number">{{ cell.date.getDate() }}</div>
+          <div class="event-chip"
+               *ngFor="let ev of cell.events.slice(0,3); trackBy: trackById"
+               [style.background]="ev.color"
+               (click)="openEditDialog(ev, $event)">
+            {{ ev.allDay ? '🔵 ' : (ev.startTime + ' ') }}{{ ev.title }}
+          </div>
+          <div *ngIf="cell.events.length > 3" style="font-size:10px; color:#999; padding:2px">
+            +{{ cell.events.length - 3 }} more
+          </div>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- ===== WEEK VIEW ===== -->
+    <ng-container *ngIf="vm.view === 'week'">
+      <div class="week-view">
+        <!-- Header row -->
+        <div class="week-header"></div>
+        <div class="week-header" *ngFor="let day of getWeekDays(vm.date!)">
+          {{ DAYS[day.getDay()] }} {{ day.getDate() }}
+        </div>
+        <!-- Hour rows -->
+        <ng-container *ngFor="let hour of HOURS">
+          <div class="time-label">{{ hour }}</div>
+          <div class="week-cell"
+               *ngFor="let day of getWeekDays(vm.date!)"
+               (click)="openCreateDialog(toDateStr(day))">
+            <div class="week-event"
+                 *ngFor="let ev of getEventsForDateHour(vm.events!, day, hour)"
+                 [style.background]="ev.color"
+                 (click)="openEditDialog(ev, $event)">
+              {{ ev.title }}
+            </div>
+          </div>
+        </ng-container>
+      </div>
+    </ng-container>
+
+    <!-- ===== DAY VIEW ===== -->
+    <ng-container *ngIf="vm.view === 'day'">
+      <div class="daily-view">
+        <div class="daily-header">{{ getDayLabel(vm.date!) }}</div>
+        <div class="daily-slot" *ngFor="let hour of HOURS"
+             (click)="openCreateDialog(toDateStr(vm.date!))">
+          <div class="time-col">{{ hour }}</div>
+          <div class="daily-cell">
+            <div class="daily-event"
+                 *ngFor="let ev of getEventsForDateHour(vm.events!, vm.date!, hour)"
+                 [style.background]="ev.color"
+                 (click)="openEditDialog(ev, $event)">
+              <strong>{{ ev.title }}</strong>
+              <span *ngIf="ev.startTime"> &nbsp;{{ ev.startTime }}–{{ ev.endTime }}</span>
+              <p *ngIf="ev.description" style="margin:2px 0 0; font-size:11px; opacity:0.85">{{ ev.description }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+
+  </div>
+
+  <!-- FAB Add Button -->
+  <button mat-fab color="accent" class="fab-btn" (click)="openCreateDialog()" matTooltip="Add Event">
+    <mat-icon>add</mat-icon>
+  </button>
+
+</ng-container>
